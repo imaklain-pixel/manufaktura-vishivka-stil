@@ -32,11 +32,35 @@
       <article class="service-card"><span class="service-number">03</span><div class="service-symbol">✧</div><h3>Вышивка<br>на изделиях</h3><p>Надписи, персональные детали и аккуратная вышивка по вашему макету.</p><a href="#contact">Обсудить <span>↗</span></a></article>
     </div></section>
     <section class="section portfolio" id="portfolio"><div class="section-heading portfolio-heading"><div><p class="eyebrow">02 / ПОРТФОЛИО</p><h2>Нити. Фактура.<br><em>Результат.</em></h2></div><p class="section-intro">Каждая работа — отдельная история. Здесь будут представлены реальные изделия и детали вышивки.</p></div>
-      <div class="portfolio-grid"><div class="portfolio-item portfolio-large"><div class="photo-placeholder"><span>ФОТО РАБОТЫ 01</span><small>Шевроны и нашивки</small></div></div><div class="portfolio-item"><div class="photo-placeholder"><span>ФОТО РАБОТЫ 02</span><small>Вышивка логотипа</small></div></div><div class="portfolio-item"><div class="photo-placeholder"><span>ФОТО РАБОТЫ 03</span><small>Вышивка на изделии</small></div></div></div><p class="portfolio-caption">Фотографии заменим на твои готовые работы.</p>
+      <div class="portfolio-filters" aria-label="Фильтр портфолио"><button class="active" type="button" data-filter="all">Все работы</button><button type="button" data-filter="patches">Шевроны и нашивки</button><button type="button" data-filter="logos">Вышивка логотипов</button><button type="button" data-filter="garments">Вышивка на изделиях</button></div><div class="portfolio-grid" id="portfolio-grid" aria-live="polite"></div><p class="portfolio-caption">Реальные работы мануфактуры. Фотографии представлены без ретуши.</p>
     </section>
     <section class="about" id="about"><div class="about-seal"><span>МВ</span><small>ИСКУССТВО<br>ВЫШИВКИ</small></div><div class="about-copy"><p class="eyebrow">03 / О МАНУФАКТУРЕ</p><h2>Не просто нить.<br><em>Точная работа.</em></h2><p>Мы ценим чистую линию, выразительный рельеф и качество, которое видно вблизи. Помогаем подготовить идею к вышивке и подбираем решение под изделие.</p><ul><li>Заказы от 1 штуки</li><li>Помощь с макетом</li><li>Внимание к деталям и качеству</li></ul></div></section>
     <section class="contact-section" id="contact"><p class="eyebrow">04 / НАЧНЁМ С ВАШЕЙ ИДЕИ</p><h2>Есть задумка?<br><em>Воплотим её в стежках.</em></h2><p>Напишите или позвоните — обсудим изделие, макет и детали заказа.</p><div class="contact-actions"><a class="button button-gold" href="tel:+79014030785">Позвонить <span>↗</span></a><a class="button button-outline" href="https://t.me/vishivkastyle" target="_blank" rel="noopener">Telegram <span>↗</span></a><a class="button button-outline" href="https://wa.me/79014030785" target="_blank" rel="noopener">WhatsApp <span>↗</span></a></div><div class="contact-phone">+7 (901) 403-07-85</div></section>
   </main>
   <footer class="site-footer"><a class="footer-brand" href="#top">МАНУФАКТУРА <b>ВЫШИВКА СТИЛЬ</b></a><span>Мастерство в каждом стежке.</span><a href="#top">Наверх ↑</a></footer>
+
+  <script src="portfolio-manifest.js"></script>
+  <script>
+    (function(){
+      const grid=document.getElementById('portfolio-grid');
+      if(!grid || !Array.isArray(window.portfolioItems) && typeof portfolioItems==='undefined') return;
+      const items=typeof portfolioItems!=='undefined'?portfolioItems:window.portfolioItems;
+      const labels={patches:'Шевроны и нашивки',logos:'Вышивка логотипов',garments:'Вышивка на изделиях'};
+      function render(filter){
+        grid.innerHTML='';
+        items.filter(item=>filter==='all'||item.category===filter).forEach(item=>{
+          const card=document.createElement('article');card.className='portfolio-item';
+          const src='portfolio-assets/'+item.category+'/'+encodeURIComponent(item.file);
+          if(item.heic){const note=document.createElement('div');note.className='portfolio-heic';const link=document.createElement('a');link.href=src;link.download=item.file;link.textContent='Скачать оригинал HEIC';note.append(link);card.append(note);}
+          else {const img=document.createElement('img');img.className='portfolio-photo';img.src=src;img.alt=labels[item.category]||'Работа мануфактуры';img.loading='lazy';card.append(img);}
+          const caption=document.createElement('p');caption.className='portfolio-card-caption';caption.textContent=labels[item.category]||'Работа мануфактуры';card.append(caption);grid.append(card);
+        });
+      }
+      document.querySelectorAll('.portfolio-filters [data-filter]').forEach(button=>button.addEventListener('click',()=>{
+        document.querySelectorAll('.portfolio-filters [data-filter]').forEach(item=>item.classList.toggle('active',item===button));render(button.dataset.filter);
+      }));
+      render('all');
+    })();
+  </script>
 </body>
 </html>
