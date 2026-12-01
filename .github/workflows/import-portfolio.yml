@@ -1,0 +1,47 @@
+name: Import portfolio photo batches
+
+on:
+  push:
+    paths:
+      - 'portfolio-part-*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-photos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract photo batches
+        shell: bash
+        run: |
+          shopt -s nullglob
+          archives=(portfolio-part-*.zip)
+          if [ ${#archives[@]} -eq 0 ]; then
+            echo "No portfolio batches to import."
+            exit 0
+          fi
+
+          for archive in "${archives[@]}"; do
+            echo "Extracting ${archive}"
+            unzip -oq "${archive}" -d .
+          done
+
+          rm -f portfolio-part-*.zip
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add portfolio-assets portfolio-manifest.js README-ЗАГРУЗКА.txt portfolio-part-*.zip
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Import original portfolio photos"
+          git push
