@@ -19,29 +19,71 @@ jobs:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract photo batches
+      - name: Extract originals and build gallery manifest
         shell: bash
         run: |
-          shopt -s nullglob
-          archives=(portfolio-part-*.zip)
-          if [ ${#archives[@]} -eq 0 ]; then
-            echo "No portfolio batches to import."
-            exit 0
-          fi
+          python - <<'PY'
+          import json, pathlib, shutil, zipfile
 
-          for archive in "${archives[@]}"; do
-            echo "Extracting ${archive}"
-            unzip -oq "${archive}" -d .
-          done
+          root = pathlib.Path(".")
+          batches = sorted(root.glob("portfolio-part-*.zip"))
+          if not batches:
+              print("No photo archives found.")
+              raise SystemExit(0)
 
-          rm -f portfolio-part-*.zip
+          categories = {
+              "шивроны и нашивки": "patches",
+              "шевроны и нашивки": "patches",
+              "вышивка логотипов": "logos",
+              "вышивка на изделиях": "garments",
+          }
+          target = root / "portfolio-assets"
+          target.mkdir(exist_ok=True)
+          items = []
 
+          for archive in batches:
+              with zipfile.ZipFile(archive) as z:
+                  for member in z.infolist():
+                      if member.is_dir():
+                          continue
+                      parts = pathlib.PurePosixPath(member.filename).parts
+                      folder = next((p for p in parts if p.lower() in categories), None)
+                      if not folder:
+                          continue
+                      category = categories[folder.lower()]
+                      filename = pathlib.PurePosixPath(member.filename).name
+                      if not filename or filename.startswith("."):
+                          continue
+                      dest_dir = target / category
+                      dest_dir.mkdir(parents=True, exist_ok=True)
+                      dest = dest_dir / filename
+                      with z.open(member) as src, dest.open("wb") as dst:
+                          shutil.copyfileobj(src, dst)
+                      items.append({
+                          "category": category,
+                          "file": filename,
+                          "heic": dest.suffix.lower() == ".heic"
+                      })
+
+          unique = {(x["category"], x["file"]): x for x in items}
+          manifest = sorted(unique.values(), key=lambda x: (x["category"], x["file"].lower()))
+          (root / "portfolio-manifest.js").write_text(
+              "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\\n",
+              encoding="utf-8"
+          )
+          for archive in batches:
+              archive.unlink()
+          print(f"Imported {len(manifest)} original photos.")
+          PY
+
+      - name: Commit imported portfolio
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "No changes to commit."
+            echo "No portfolio changes to commit."
             exit 0
           fi
-          git commit -m "Import original portfolio photos"
+          git commit -m "Import original portfolio photos and gallery manifest"
           git push
