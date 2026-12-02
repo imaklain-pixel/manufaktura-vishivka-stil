@@ -53,3 +53,8 @@
   .nav-submenu{position:static;min-width:0;padding:0 0 8px 12px;border:0;background:transparent}
   .nav-submenu a{padding:10px 12px;white-space:normal}
 }
+
+/* Entire service cards are clickable */
+.service-card[data-card-link]{cursor:pointer}
+.service-card[data-card-link]:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+.service-card[data-card-link] a{position:relative;z-index:1}
