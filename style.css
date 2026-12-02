@@ -16,3 +16,10 @@
 .portfolio-heic{height:230px;display:grid;place-items:center;background:linear-gradient(135deg,#24201b,#141414);padding:15px;text-align:center}
 .portfolio-heic a{color:var(--gold);font-size:12px;text-decoration:underline}
 @media(max-width:580px){.portfolio-filters{gap:7px}.portfolio-filters button{padding:9px 10px;font-size:10px}.portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.portfolio-photo,.portfolio-heic{height:170px}.portfolio-card-caption{padding:9px;font-size:9px}}
+
+
+/* Search-friendly service explanation */
+.service-details{margin-top:42px;padding:30px 34px;border:1px solid var(--line);background:linear-gradient(110deg,rgba(159,29,34,.10),rgba(201,164,92,.035));}
+.service-details h3{margin:0 0 15px;color:var(--gold);font:500 25px/1.25 'Playfair Display',serif}
+.service-details p{max-width:900px;margin:10px 0;color:#b9b4ac;font-size:12px;line-height:1.9}
+@media(max-width:580px){.service-details{padding:22px 18px;margin-top:28px}.service-details h3{font-size:22px}}
