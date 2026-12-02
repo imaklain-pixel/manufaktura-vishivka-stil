@@ -78,7 +78,7 @@ jobs:
 
           manifest = sorted(items.values(), key=lambda x: (x["category"], x["file"].casefold()))
           (root / "portfolio-manifest.js").write_text(
-              "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\\n",
+              "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\n",
               encoding="utf-8"
           )
 
