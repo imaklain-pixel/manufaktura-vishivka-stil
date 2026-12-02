@@ -104,7 +104,7 @@ jobs:
                       })
 
           (root / "portfolio-manifest.js").write_text(
-              "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\\n",
+              "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\n",
               encoding="utf-8"
           )
           print(f"Imported {imported} new JPEG photos. Gallery manifest contains {len(manifest)} photos total.")
