@@ -29,6 +29,7 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
+          import hashlib
           import json
           import pathlib
           import re
@@ -91,12 +92,17 @@ jobs:
 
           # Rebuild the manifest from every image already present, not only this upload.
           manifest = []
+          seen_hashes = set()
           for category in ("patches", "logos", "garments"):
               folder = target / category
               if not folder.exists():
                   continue
               for path in sorted(folder.iterdir(), key=lambda p: p.name.casefold()):
                   if path.is_file() and path.suffix.casefold() in extensions:
+                      digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                      if digest in seen_hashes:
+                          continue
+                      seen_hashes.add(digest)
                       manifest.append({
                           "category": category,
                           "file": path.name,
@@ -107,7 +113,7 @@ jobs:
               "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\n",
               encoding="utf-8"
           )
-          print(f"Imported {imported} new JPEG photos. Gallery manifest contains {len(manifest)} photos total.")
+          print(f"Imported {imported} new JPEG photos. Gallery manifest contains {len(manifest)} unique photos; duplicate files remain safely stored in the repository.")
           PY
 
       - name: Commit imported portfolio
