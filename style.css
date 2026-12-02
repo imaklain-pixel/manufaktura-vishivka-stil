@@ -11,7 +11,7 @@
 .portfolio-filters button:hover,.portfolio-filters button.active{background:var(--gold);border-color:var(--gold);color:#17130d}
 .portfolio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));grid-auto-rows:auto;gap:16px}
 .portfolio-item{min-width:0;background:#171717;border:1px solid rgba(201,164,92,.18);overflow:hidden}
-.portfolio-photo{display:block;width:100%;height:230px;object-fit:cover;background:#201b16}
+.portfolio-photo{display:block;width:100%;height:230px;object-fit:contain;background:#201b16}
 .portfolio-card-caption{margin:0;padding:12px 14px;color:var(--gold);font-size:10px;letter-spacing:.5px}
 .portfolio-heic{height:230px;display:grid;place-items:center;background:linear-gradient(135deg,#24201b,#141414);padding:15px;text-align:center}
 .portfolio-heic a{color:var(--gold);font-size:12px;text-decoration:underline}
