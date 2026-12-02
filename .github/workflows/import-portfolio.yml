@@ -25,66 +25,89 @@ jobs:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract JPEG portfolio batches and build gallery manifest
+      - name: Extract JPEG portfolio batches and rebuild complete gallery manifest
         shell: bash
         run: |
           python - <<'PY'
           import json
           import pathlib
+          import re
           import zipfile
 
           root = pathlib.Path(".")
           batches = sorted(root.glob("portfolio-part-*.zip"))
-          if not batches:
-              print("No portfolio ZIP batches found.")
-              raise SystemExit(0)
-
           categories = {
-              "шевроны и нашивки": "patches",
-              "шивроны и нашивки": "patches",
-              "вышивка логотипов": "logos",
-              "вышивка на изделиях": "garments",
+              "patches": ["шевроны и нашивки", "шивроны и нашивки", "шевроны", "нашивки"],
+              "logos": ["вышивка логотипов", "логотипы"],
+              "garments": ["вышивка на изделиях", "вышивка на одежде", "на изделиях", "готовые изделия"],
+          }
+
+          def norm(value):
+              return re.sub(r"[^а-яёa-z0-9]", "", value.casefold().replace("ё", "е"))
+
+          normalized = {
+              category: [norm(alias) for alias in aliases]
+              for category, aliases in categories.items()
           }
           extensions = {".jpg", ".jpeg"}
           target = root / "portfolio-assets"
-          target.mkdir(exist_ok=True)
-          items = {}
+          imported = 0
 
           for archive in batches:
+              archive_count = 0
               with zipfile.ZipFile(archive) as z:
                   for member in z.infolist():
                       if member.is_dir():
                           continue
                       parts = pathlib.PurePosixPath(member.filename).parts
-                      folder = next((p for p in parts if p.casefold() in categories), None)
-                      if folder is None:
-                          continue
+                      category = None
+                      for part in parts:
+                          part_norm = norm(part)
+                          for candidate, aliases in normalized.items():
+                              if any(alias in part_norm for alias in aliases):
+                                  category = candidate
+                                  break
+                          if category:
+                              break
                       filename = pathlib.PurePosixPath(member.filename).name
                       suffix = pathlib.PurePosixPath(filename).suffix.casefold()
-                      if not filename or filename.startswith(".") or suffix not in extensions:
+                      if not category or not filename or filename.startswith(".") or suffix not in extensions:
                           continue
-                      category = categories[folder.casefold()]
                       dest_dir = target / category
                       dest_dir.mkdir(parents=True, exist_ok=True)
                       dest = dest_dir / filename
+                      if dest.exists():
+                          stem = pathlib.PurePosixPath(filename).stem
+                          dest = dest_dir / f"{stem}-{archive_count + 1}{suffix}"
                       with z.open(member) as src, dest.open("wb") as dst:
                           while chunk := src.read(1024 * 1024):
                               dst.write(chunk)
-                      items[(category, filename)] = {
-                          "category": category,
-                          "file": filename,
-                          "heic": False
-                      }
+                      archive_count += 1
+                      imported += 1
+              if archive_count == 0:
+                  raise SystemExit(f"No supported JPEG files with recognized category folders found in {archive.name}; archive retained.")
+              print(f"{archive.name}: imported {archive_count} JPEG photos.")
+              archive.unlink()
 
-          manifest = sorted(items.values(), key=lambda x: (x["category"], x["file"].casefold()))
+          # Rebuild the manifest from every image already present, not only this upload.
+          manifest = []
+          for category in ("patches", "logos", "garments"):
+              folder = target / category
+              if not folder.exists():
+                  continue
+              for path in sorted(folder.iterdir(), key=lambda p: p.name.casefold()):
+                  if path.is_file() and path.suffix.casefold() in extensions:
+                      manifest.append({
+                          "category": category,
+                          "file": path.name,
+                          "heic": False
+                      })
+
           (root / "portfolio-manifest.js").write_text(
-              "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\n",
+              "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\\n",
               encoding="utf-8"
           )
-
-          print(f"Imported {len(manifest)} JPEG photos from {len(batches)} batch archive(s).")
-          for archive in batches:
-              archive.unlink()
+          print(f"Imported {imported} new JPEG photos. Gallery manifest contains {len(manifest)} photos total.")
           PY
 
       - name: Commit imported portfolio
