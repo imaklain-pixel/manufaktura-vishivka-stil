@@ -63,7 +63,13 @@
       <article class="service-card"><span class="service-number">01</span><div class="service-symbol">✳</div><h3>Шевроны<br>и нашивки</h3><p>Изготовление шевронов и нашивок на заказ: эмблемы, знаки отличия и фирменные элементы для одежды.</p><a href="#contact">Обсудить <span>↗</span></a></article>
       <article class="service-card"><span class="service-number">02</span><div class="service-symbol">✣</div><h3>Вышивка<br>логотипов</h3><p>Вышивка логотипов на одежде, форме, головных уборах и аксессуарах для компаний и частных заказчиков.</p><a href="#contact">Обсудить <span>↗</span></a></article>
       <article class="service-card"><span class="service-number">03</span><div class="service-symbol">✧</div><h3>Вышивка<br>на изделиях</h3><p>Надписи, персональные детали и аккуратная вышивка по вашему макету.</p><a href="#contact">Обсудить <span>↗</span></a></article>
-    </div></section>
+    </div>
+      <div class="service-details">
+        <h3>Машинная вышивка для одежды и изделий</h3>
+        <p>Выполняем машинную вышивку на заказ в Москве: переносим логотипы и эмблемы на одежду, изготавливаем шевроны и нашивки, добавляем надписи и декоративные элементы на готовые изделия. Работаем с индивидуальными заказами и задачами для организаций. Можно обратиться с готовым макетом или обсудить идею и подготовку дизайна.</p>
+        <p>Перед началом согласуем расположение и размер вышивки, чтобы результат подходил изделию и задумке. Изготовление возможно от одной штуки.</p>
+      </div>
+    </section>
     <section class="section portfolio" id="portfolio"><div class="section-heading portfolio-heading"><div><p class="eyebrow">02 / ПОРТФОЛИО</p><h2>Нити. Фактура.<br><em>Результат.</em></h2></div><p class="section-intro">Каждая работа — отдельная история. Здесь будут представлены реальные изделия и детали вышивки.</p></div>
       <div class="portfolio-filters" aria-label="Фильтр портфолио"><button class="active" type="button" data-filter="all">Все работы</button><button type="button" data-filter="patches">Шевроны и нашивки</button><button type="button" data-filter="logos">Вышивка логотипов</button><button type="button" data-filter="garments">Вышивка на изделиях</button></div><div class="portfolio-grid" id="portfolio-grid" aria-live="polite"></div><p class="portfolio-caption">Реальные работы мануфактуры. Фотографии представлены без ретуши.</p>
     </section>
@@ -79,13 +85,18 @@
       if(!grid || !Array.isArray(window.portfolioItems) && typeof portfolioItems==='undefined') return;
       const items=typeof portfolioItems!=='undefined'?portfolioItems:window.portfolioItems;
       const labels={patches:'Шевроны и нашивки',logos:'Вышивка логотипов',garments:'Вышивка на изделиях'};
+      const altLabels={
+        patches:'Пример машинной вышивки шеврона или нашивки — Мануфактура Вышивка Стиль',
+        logos:'Пример вышитого логотипа на заказ — Мануфактура Вышивка Стиль',
+        garments:'Пример машинной вышивки на готовом изделии — Мануфактура Вышивка Стиль'
+      };
       function render(filter){
         grid.innerHTML='';
         items.filter(item=>filter==='all'||item.category===filter).forEach(item=>{
           const card=document.createElement('article');card.className='portfolio-item';
           const src='portfolio-assets/'+item.category+'/'+encodeURIComponent(item.file);
           if(item.heic){const note=document.createElement('div');note.className='portfolio-heic';const link=document.createElement('a');link.href=src;link.download=item.file;link.textContent='Скачать оригинал HEIC';note.append(link);card.append(note);}
-          else {const img=document.createElement('img');img.className='portfolio-photo';img.src=src;img.alt=labels[item.category]||'Работа мануфактуры';img.loading='lazy';card.append(img);}
+          else {const img=document.createElement('img');img.className='portfolio-photo';img.src=src;img.alt=altLabels[item.category]||'Пример работы Мануфактуры Вышивка Стиль';img.loading='lazy';card.append(img);}
           const caption=document.createElement('p');caption.className='portfolio-card-caption';caption.textContent=labels[item.category]||'Работа мануфактуры';card.append(caption);grid.append(card);
         });
       }
