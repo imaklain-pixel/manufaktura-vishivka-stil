@@ -2,12 +2,18 @@ name: Import portfolio photo batches
 
 on:
   push:
+    branches: [main]
     paths:
       - 'portfolio-part-*.zip'
+      - '.github/workflows/import-portfolio.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: portfolio-import
+  cancel-in-progress: false
 
 jobs:
   import-photos:
@@ -19,27 +25,30 @@ jobs:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract originals and build gallery manifest
+      - name: Extract JPEG portfolio batches and build gallery manifest
         shell: bash
         run: |
           python - <<'PY'
-          import json, pathlib, shutil, zipfile
+          import json
+          import pathlib
+          import zipfile
 
           root = pathlib.Path(".")
           batches = sorted(root.glob("portfolio-part-*.zip"))
           if not batches:
-              print("No photo archives found.")
+              print("No portfolio ZIP batches found.")
               raise SystemExit(0)
 
           categories = {
-              "шивроны и нашивки": "patches",
               "шевроны и нашивки": "patches",
+              "шивроны и нашивки": "patches",
               "вышивка логотипов": "logos",
               "вышивка на изделиях": "garments",
           }
+          extensions = {".jpg", ".jpeg"}
           target = root / "portfolio-assets"
           target.mkdir(exist_ok=True)
-          items = []
+          items = {}
 
           for archive in batches:
               with zipfile.ZipFile(archive) as z:
@@ -47,33 +56,35 @@ jobs:
                       if member.is_dir():
                           continue
                       parts = pathlib.PurePosixPath(member.filename).parts
-                      folder = next((p for p in parts if p.lower() in categories), None)
-                      if not folder:
+                      folder = next((p for p in parts if p.casefold() in categories), None)
+                      if folder is None:
                           continue
-                      category = categories[folder.lower()]
                       filename = pathlib.PurePosixPath(member.filename).name
-                      if not filename or filename.startswith("."):
+                      suffix = pathlib.PurePosixPath(filename).suffix.casefold()
+                      if not filename or filename.startswith(".") or suffix not in extensions:
                           continue
+                      category = categories[folder.casefold()]
                       dest_dir = target / category
                       dest_dir.mkdir(parents=True, exist_ok=True)
                       dest = dest_dir / filename
                       with z.open(member) as src, dest.open("wb") as dst:
-                          shutil.copyfileobj(src, dst)
-                      items.append({
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+                      items[(category, filename)] = {
                           "category": category,
                           "file": filename,
-                          "heic": dest.suffix.lower() == ".heic"
-                      })
+                          "heic": False
+                      }
 
-          unique = {(x["category"], x["file"]): x for x in items}
-          manifest = sorted(unique.values(), key=lambda x: (x["category"], x["file"].lower()))
+          manifest = sorted(items.values(), key=lambda x: (x["category"], x["file"].casefold()))
           (root / "portfolio-manifest.js").write_text(
               "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\\n",
               encoding="utf-8"
           )
+
+          print(f"Imported {len(manifest)} JPEG photos from {len(batches)} batch archive(s).")
           for archive in batches:
               archive.unlink()
-          print(f"Imported {len(manifest)} original photos.")
           PY
 
       - name: Commit imported portfolio
@@ -85,5 +96,5 @@ jobs:
             echo "No portfolio changes to commit."
             exit 0
           fi
-          git commit -m "Import original portfolio photos and gallery manifest"
+          git commit -m "Import optimized JPEG portfolio photos"
           git push
