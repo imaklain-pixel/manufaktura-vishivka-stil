@@ -65,9 +65,9 @@
     </div><div class="hero-art" aria-label="Декоративная композиция в стиле вышивальной мануфактуры"><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div><div class="art-stamp"><span>М</span><small>ВЫШИВКА<br>СТИЛЬ</small></div><div class="art-label">МАСТЕРСКАЯ<br><b>КАЧЕСТВА</b></div><div class="art-serial">№ 001 / HANDCRAFT</div></div></section>
     <div class="ticker" aria-label="Направления работы"><div>ЛОГОТИПЫ <span>✦</span> ШЕВРОНЫ <span>✦</span> НАШИВКИ <span>✦</span> ВЫШИВКА НА ОДЕЖДЕ <span>✦</span> ЛОГОТИПЫ <span>✦</span> ШЕВРОНЫ <span>✦</span></div></div>
     <section class="section services" id="services"><div class="section-heading"><p class="eyebrow">01 / НАПРАВЛЕНИЯ</p><h2>Работаем с идеями.<br><em>Создаём характер.</em></h2></div><div class="service-grid">
-      <article class="service-card"><span class="service-number">01</span><div class="service-symbol">✳</div><h3>Шевроны<br>и нашивки</h3><p>Изготовление шевронов и нашивок на заказ: эмблемы, знаки отличия и фирменные элементы для одежды.</p><a href="chevrons.html">Подробнее <span>↗</span></a></article>
-      <article class="service-card"><span class="service-number">02</span><div class="service-symbol">✣</div><h3>Вышивка<br>логотипов</h3><p>Вышивка логотипов на одежде, форме, головных уборах и аксессуарах для компаний и частных заказчиков.</p><a href="logos.html">Подробнее <span>↗</span></a></article>
-      <article class="service-card"><span class="service-number">03</span><div class="service-symbol">✧</div><h3>Вышивка<br>на изделиях</h3><p>Надписи, персональные детали и аккуратная вышивка по вашему макету.</p><a href="embroidery.html">Подробнее <span>↗</span></a></article>
+      <article class="service-card" data-card-link="chevrons.html" tabindex="0" role="link" aria-label="Шевроны и нашивки — подробнее"><span class="service-number">01</span><div class="service-symbol">✳</div><h3>Шевроны<br>и нашивки</h3><p>Изготовление шевронов и нашивок на заказ: эмблемы, знаки отличия и фирменные элементы для одежды.</p><a href="chevrons.html">Подробнее <span>↗</span></a></article>
+      <article class="service-card" data-card-link="logos.html" tabindex="0" role="link" aria-label="Вышивка логотипов — подробнее"><span class="service-number">02</span><div class="service-symbol">✣</div><h3>Вышивка<br>логотипов</h3><p>Вышивка логотипов на одежде, форме, головных уборах и аксессуарах для компаний и частных заказчиков.</p><a href="logos.html">Подробнее <span>↗</span></a></article>
+      <article class="service-card" data-card-link="embroidery.html" tabindex="0" role="link" aria-label="Вышивка на изделиях — подробнее"><span class="service-number">03</span><div class="service-symbol">✧</div><h3>Вышивка<br>на изделиях</h3><p>Надписи, персональные детали и аккуратная вышивка по вашему макету.</p><a href="embroidery.html">Подробнее <span>↗</span></a></article>
     </div>
       <div class="service-details">
         <h3>Машинная вышивка для одежды и изделий</h3>
@@ -124,6 +124,23 @@
       toggle.setAttribute('aria-expanded','false');
       toggle.textContent='Разделы ☰';
     }));
+  })();
+  </script>
+<script>
+  (function(){
+    document.querySelectorAll('.service-card[data-card-link]').forEach(function(card){
+      card.addEventListener('click',function(event){
+        if(event.target.closest('a,button')) return;
+        window.location.href=card.getAttribute('data-card-link');
+      });
+      card.addEventListener('keydown',function(event){
+        if(event.target!==card)return;
+        if(event.key==='Enter'||event.key===' '){
+          event.preventDefault();
+          window.location.href=card.getAttribute('data-card-link');
+        }
+      });
+    });
   })();
   </script>
 </body>
