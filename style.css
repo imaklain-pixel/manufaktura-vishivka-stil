@@ -62,3 +62,22 @@
 /* Make key homepage content blocks easy to discover and open */
 .hero[data-card-link],.about[data-card-link],.contact-section[data-card-link],.service-details[data-card-link]{cursor:pointer}
 .hero[data-card-link]:focus-visible,.about[data-card-link]:focus-visible,.contact-section[data-card-link]:focus-visible,.service-details[data-card-link]:focus-visible{outline:2px solid var(--gold);outline-offset:-5px}
+
+
+/* Portfolio category cards with real-photo collages */
+.portfolio-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.portfolio-category-card{display:flex;flex-direction:column;text-align:left;padding:0;min-width:0;background:#171717;border:1px solid rgba(201,164,92,.35);color:var(--white);cursor:pointer;overflow:hidden;transition:border-color .2s,transform .2s}
+.portfolio-category-card:hover{border-color:var(--gold);transform:translateY(-4px)}
+.portfolio-collage{height:245px;display:grid;grid-template-columns:1.15fr .85fr;grid-template-rows:1fr 1fr;gap:4px;background:#100f0e;overflow:hidden}
+.collage-photo{display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+.collage-photo-1{grid-row:span 2}
+.portfolio-category-copy{display:flex;flex-direction:column;gap:9px;padding:22px}
+.portfolio-category-copy strong{font:500 24px/1.2 'Playfair Display',serif;color:var(--gold)}
+.portfolio-category-copy small{font-size:11px;color:var(--muted)}
+.portfolio-category-count{margin-top:8px;font-size:11px;color:var(--white);letter-spacing:.3px}
+.portfolio-opened[hidden],.portfolio-categories[hidden]{display:none}
+.portfolio-back{margin:0 0 25px;padding:12px 17px;background:transparent;border:1px solid var(--line);color:var(--gold);font:12px 'DM Sans',sans-serif;cursor:pointer}
+.portfolio-back:hover{background:var(--gold);color:#17130d}
+.portfolio-category-title{font:500 32px 'Playfair Display',serif;color:var(--gold);margin:0 0 24px}
+@media(max-width:850px){.portfolio-categories{gap:12px}.portfolio-collage{height:190px}.portfolio-category-copy{padding:16px}.portfolio-category-copy strong{font-size:20px}}
+@media(max-width:580px){.portfolio-categories{grid-template-columns:1fr;gap:15px}.portfolio-category-card{display:grid;grid-template-columns:44% 56%;min-height:160px}.portfolio-collage{height:100%;min-height:160px}.portfolio-category-copy{justify-content:center;padding:15px}.portfolio-category-copy strong{font-size:19px}.portfolio-category-copy small{font-size:10px}.portfolio-category-count{font-size:10px}.portfolio-category-title{font-size:27px}}
