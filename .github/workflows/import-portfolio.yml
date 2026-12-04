@@ -93,31 +93,34 @@ jobs:
               print(f"{archive.name}: imported {archive_count} JPEG photos.")
               archive.unlink()
 
-          # Rebuild the manifest from every image already present, not only this upload.
-          manifest = []
-          seen_hashes = set()
-          for category in ("patches", "logos", "garments"):
-              folder = target / category
-              if not folder.exists():
-                  continue
-              for path in sorted(folder.iterdir(), key=lambda p: p.name.casefold()):
-                  if path.is_file() and path.suffix.casefold() in extensions:
-                      digest = hashlib.sha256(path.read_bytes()).hexdigest()
-                      if digest in seen_hashes:
-                          continue
-                      seen_hashes.add(digest)
-                      manifest.append({
-                          "category": category,
-                          "file": path.name,
-                          "heic": False
-                      })
+          # Rebuild the manifest only when a new photo archive was supplied.
+          # A manual run without archives must not silently add old, unselected photos.
+          if batches:
+              manifest = []
+              seen_hashes = set()
+              for category in ("patches", "logos", "garments"):
+                  folder = target / category
+                  if not folder.exists():
+                      continue
+                  for path in sorted(folder.iterdir(), key=lambda p: p.name.casefold()):
+                      if path.is_file() and path.suffix.casefold() in extensions:
+                          digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                          if digest in seen_hashes:
+                              continue
+                          seen_hashes.add(digest)
+                          manifest.append({
+                              "category": category,
+                              "file": path.name,
+                              "heic": False
+                          })
 
-          (root / "portfolio-manifest.js").write_text(
-              "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\n",
-              encoding="utf-8"
-          )
-          print(f"Imported {imported} new JPEG photos. Gallery manifest contains {len(manifest)} unique photos; duplicate files remain safely stored in the repository.")
-          PY
+              (root / "portfolio-manifest.js").write_text(
+                  "window.portfolioItems = " + json.dumps(manifest, ensure_ascii=False) + ";\\n",
+                  encoding="utf-8"
+              )
+              print(f"Imported {imported} new JPEG photos. Gallery manifest contains {len(manifest)} unique photos.")
+          else:
+              print("No new photo archives; existing portfolio manifest is preserved.")
 
       - name: Convert gallery photos to optimized WebP
         run: |
