@@ -130,7 +130,7 @@ jobs:
 
           root = pathlib.Path(".")
           source = (root / "portfolio-manifest.js").read_text(encoding="utf-8")
-          match = re.search(r"window\\.portfolioItems\\s*=\\s*(\\[.*\\])\\s*;?", source, re.S)
+          match = re.search(r"window\.portfolioItems\s*=\s*(\[.*\])\s*;?", source, re.S)
           if not match:
               raise SystemExit("Cannot parse portfolio-manifest.js")
           items = json.loads(match.group(1))
@@ -153,7 +153,7 @@ jobs:
                   image.save(destination, "WEBP", quality=82, method=6)
               converted += 1
           if missing:
-              raise SystemExit("Missing source images:\\n" + "\\n".join(missing))
+              raise SystemExit("Missing source images:\n" + "\n".join(missing))
           print(f"Created or refreshed {converted} WebP gallery images.")
           PY
 
