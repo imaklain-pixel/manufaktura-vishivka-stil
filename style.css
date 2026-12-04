@@ -80,3 +80,30 @@
 .portfolio-category-title{font:500 32px 'Playfair Display',serif;color:var(--gold);margin:0 0 24px}
 @media(max-width:850px){.portfolio-categories{gap:12px}.portfolio-category-card{padding:18px 10px}.portfolio-category-copy strong{font-size:20px}}
 @media(max-width:580px){.portfolio-categories{grid-template-columns:1fr;gap:12px}.portfolio-category-card{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:145px;padding:12px;text-align:left}.portfolio-collage{flex:0 0 42%;width:42%;height:auto;min-height:0;min-width:0;gap:3px}.collage-photo{width:calc((100% - 6px)/3);min-width:0;min-height:0;height:auto;aspect-ratio:1;object-fit:cover}.portfolio-category-copy{flex:1;min-width:0;align-items:flex-start;justify-content:center;padding:0;text-align:left;gap:6px}.portfolio-category-copy strong{font-size:18px;overflow-wrap:anywhere}.portfolio-category-copy small{font-size:10px}.portfolio-category-count{font-size:10px}.portfolio-category-title{font-size:27px}}
+
+
+/* Prominent messenger buttons */
+.messenger-block{max-width:760px;margin:38px auto 0}
+.messenger-heading{margin:0 0 22px;color:var(--white);font:500 clamp(27px,3vw,38px)/1.2 'Playfair Display',serif}
+.messenger-heading:after{content:"";display:block;width:54px;height:2px;background:var(--gold);margin:14px auto 0}
+.messenger-buttons{display:grid;gap:14px}
+.messenger-button{min-height:88px;padding:14px 24px;display:grid;grid-template-columns:52px 1fr 22px;align-items:center;gap:20px;border-radius:16px;color:#fff;text-align:left;font-size:clamp(15px,2vw,20px);font-weight:700;letter-spacing:.1px;transition:transform .2s,filter .2s}
+.messenger-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.messenger-button .messenger-icon{width:46px;height:46px;color:#fff}
+.messenger-button>span{border-left:1px solid rgba(255,255,255,.55);padding-left:22px}
+.messenger-button>b{font-size:30px;font-weight:400;line-height:1}
+.messenger-whatsapp{background:linear-gradient(110deg,#08c94d,#00a83d)}
+.messenger-telegram{background:linear-gradient(110deg,#13a9ed,#0875e9)}
+.messenger-max{background:linear-gradient(110deg,#2547ed,#9515ec)}
+.messenger-call{display:inline-block;margin-top:22px;color:var(--gold);font-size:13px;letter-spacing:.4px}
+.contact-card-messenger{min-height:190px;border-radius:12px;transition:transform .2s,filter .2s}
+.contact-card-messenger:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.contact-card-messenger .messenger-icon{width:42px;height:42px;color:#fff}
+.contact-card-messenger>span{color:rgba(255,255,255,.85)}
+.contact-card-messenger strong{color:#fff;font-family:'DM Sans',sans-serif;font-size:15px}
+.contact-card-messenger small{color:rgba(255,255,255,.9)}
+.contact-card-messenger.messenger-whatsapp,.contact-card-messenger.messenger-telegram,.contact-card-messenger.messenger-max{background:linear-gradient(135deg,#171717,#222);border-color:rgba(255,255,255,.14)}
+.contact-card-messenger.messenger-whatsapp{border-top:3px solid #08c94d}
+.contact-card-messenger.messenger-telegram{border-top:3px solid #13a9ed}
+.contact-card-messenger.messenger-max{border-top:3px solid #7837f5}
+@media(max-width:580px){.messenger-button{min-height:72px;padding:12px 15px;grid-template-columns:40px 1fr 16px;gap:12px;border-radius:13px;font-size:14px}.messenger-button .messenger-icon{width:36px;height:36px}.messenger-button>span{padding-left:13px}.messenger-button>b{font-size:25px}.messenger-heading{font-size:29px}.contact-card-messenger{min-height:165px}}
